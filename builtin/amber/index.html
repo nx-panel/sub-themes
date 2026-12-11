@@ -8,11 +8,15 @@
   theme is copied from: docs.nx-panel.org/addons/sub-themes documents every
   value it reads.
 
-  One file on purpose: no build step and no asset request that can fail. The web
-  fonts are the single exception, and they are loaded non-render-blocking (the
-  media=print swap below) precisely because this page is opened by someone whose
-  VPN is *not* up — a filtered fonts.googleapis.com must cost the page nothing
-  but its serif, never a blank screen while the browser waits on a timeout.
+  One file on purpose: no build step and no asset request that can fail. Two
+  exceptions, both for type. Vazirmatn sits beside this file and the panel
+  serves it through {{ .AssetBase }}: the same server that sent the page, so
+  Persian always has its face. The serifs (Cormorant, Lora, Noto Naskh Arabic)
+  come from Google Fonts, loaded non-render-blocking (the media=print swap
+  below) because this page is opened by someone whose VPN is *not* up — a
+  filtered fonts.googleapis.com must cost the page nothing but its serif, never
+  a blank screen while the browser waits on a timeout; Persian then reads in
+  Vazirmatn instead of Naskh.
 
   Its strings come from {{ .T }} (internal/api/subpage_i18n.go) in the panel's
   four locales; subpage_test.go fails the build if a key used here is missing
@@ -32,6 +36,18 @@
 <link rel="stylesheet" media="print" onload="this.media='all';this.onload=null"
       href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600&family=Lora:wght@400;600&family=Noto+Naskh+Arabic:wght@400;600&display=swap">
 <style>
+/* ─── persian face ───────────────────────────────────────────────────────── */
+/* Vazirmatn 33.0.3 (SIL OFL 1.1, OFL-vazirmatn.md beside this file), variable
+   weight, served by the panel from this theme's folder: the same server that
+   sent the page, so a network that reaches the page reaches the font. The
+   range keeps it away from Latin text, and a page with no Persian on it never
+   downloads it; swap shows the text in the next face while it arrives. */
+@font-face{
+  font-family:Vazirmatn;
+  src:url("{{ .AssetBase }}/vazirmatn.woff2") format("woff2");
+  font-weight:100 900; font-style:normal; font-display:swap;
+  unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF,U+200C-200F;
+}
 /* ─── tokens ─────────────────────────────────────────────────────────────── */
 :root{
   --bg:#f3f2f2; --surface:#eae9e9; --text:#201f1d; --accent:#b68235;
@@ -41,8 +57,8 @@
   --sel:rgba(182,130,53,.3); --tint:rgba(32,31,29,.07);
   --shadow:0 4px 14px rgba(45,43,43,.16);
   --card:#fbfafa; --r:4px; --rs:2px; --rl:14px; --qr-mat:#eae9e9;
-  --fh:"Cormorant Garamond",Georgia,"Times New Roman",serif;
-  --fb:"Lora",Georgia,"Times New Roman",serif;
+  --fh:"Cormorant Garamond",Vazirmatn,Georgia,"Times New Roman",serif;
+  --fb:"Lora",Vazirmatn,Georgia,"Times New Roman",serif;
 }
 /* Dark: the deep warm ground a shade below neutral-900, ramps inverted, the
    accent stepped one lighter so it holds on a dark field. Declared twice —

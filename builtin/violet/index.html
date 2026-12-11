@@ -11,12 +11,13 @@
   It is also a reference implementation a theme is copied from:
   docs.nx-panel.org/addons/sub-themes documents every value it reads.
 
-  One file on purpose: no build step and no asset request that can fail. The
-  Persian web font is the single exception, loaded non-render-blocking (the
-  media=print swap below) because this page is opened by someone whose VPN is
-  *not* up — a filtered fonts.googleapis.com must cost the page nothing but its
-  Vazirmatn, never a blank screen while the browser waits on a timeout. Latin
-  text never asks for it: the system faces come first in the stack.
+  One file on purpose: no build step and nothing fetched from another host,
+  because this page is opened by someone whose VPN is *not* up and a filtered
+  fonts.googleapis.com would cost them the Persian face. The one asset is
+  Vazirmatn, beside this file and served by the panel itself through
+  {{ .AssetBase }} (font-display swap, so it never blanks the text). Its
+  unicode-range covers Arabic script only, so Latin text never asks for it
+  even with Vazirmatn first in the stack.
 
   Its strings come from {{ .T }} (internal/api/subpage_i18n.go) in the panel's
   four locales; subpage_test.go fails the build if a key used here is missing
@@ -31,10 +32,19 @@
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#6d4aff">
 <title>{{ .Panel.Title }}</title>
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" media="print" onload="this.media='all';this.onload=null"
-      href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700&display=swap">
 <style>
+/* ─── persian face ───────────────────────────────────────────────────────── */
+/* Vazirmatn 33.0.3 (SIL OFL 1.1, OFL-vazirmatn.md beside this file), variable
+   weight, served by the panel from this theme's folder: the same server that
+   sent the page, so a network that reaches the page reaches the font. The
+   range keeps it away from Latin text, and a page with no Persian on it never
+   downloads it; swap shows the text in the next face while it arrives. */
+@font-face{
+  font-family:Vazirmatn;
+  src:url("{{ .AssetBase }}/vazirmatn.woff2") format("woff2");
+  font-weight:100 900; font-style:normal; font-display:swap;
+  unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF,U+200C-200F;
+}
 /* ─── tokens ─────────────────────────────────────────────────────────────── */
 /* Light is the panel's: Aura's slate surfaces, the violet scale from
    frontend/src/theme.ts, and the success/warn hues from styles.css. */
@@ -50,7 +60,7 @@
   --shadow:0 1px 2px rgba(15,23,42,.05),0 12px 32px -14px rgba(15,23,42,.18);
   --lift:0 1px 2px rgba(15,23,42,.08),0 1px 1px rgba(15,23,42,.04);
   --r:6px; --rs:4px; --rl:14px; --qr-mat:#f8fafc;
-  --fh:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Vazirmatn,"Helvetica Neue",Arial,sans-serif;
+  --fh:Vazirmatn,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
   --fb:var(--fh);
 }
 /* Dark is the panel's dark: Aura's zinc ground, the violet stepped to 400 so

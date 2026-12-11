@@ -15,7 +15,9 @@ cp -r builtin/violet my-theme
 | [`violet`](violet/index.html) | The default. The panel's own colours, system fonts with Vazirmatn for Persian, tabs for account, setup and advanced, a usage ring and history. |
 | [`amber`](amber/index.html) | The original warm serif page with an amber accent. |
 
-Each is one self-contained `index.html`. The comments in them name files in
+Each is one `index.html` plus `vazirmatn.woff2`, the Persian face it loads
+through `{{ .AssetBase }}` (SIL OFL 1.1, `OFL-vazirmatn.md`), so a copy keeps
+Persian in Vazirmatn without asking another host for it. The comments in them name files in
 the panel's source, which is not public; the
 [theme guide](https://docs.nx-panel.org/addons/sub-themes) documents every
 value they read.
